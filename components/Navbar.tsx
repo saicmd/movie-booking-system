@@ -1,22 +1,42 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
-import { Search, MapPin, ChevronDown, Menu } from 'lucide-react';
+import { Search, ChevronDown } from 'lucide-react';
+import { Category } from '../types';
 
 export const Navbar: React.FC = () => {
   const { user, loginAsAdmin, loginAsUser } = useAuth();
-  const { selectedCity, setSelectedCity, cities, searchQuery, setSearchQuery } = useStore();
+  const { selectedCity, setSelectedCity, cities, searchQuery, setSearchQuery, setActiveCategory } = useStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const isActive = (path: string) => location.pathname === path ? "text-white font-medium" : "text-gray-300 hover:text-white";
+  const handleCategoryClick = (cat: Category) => {
+    setActiveCategory(cat);
+    navigate('/');
+  };
+
+  const navLinks: { label: string; action: () => void }[] = [
+    { label: 'Movies', action: () => handleCategoryClick('Movies') },
+    { label: 'Events', action: () => handleCategoryClick('Events') },
+    { label: 'Plays', action: () => handleCategoryClick('Plays') },
+    { label: 'Sports', action: () => handleCategoryClick('Sports') },
+    { label: 'Activities', action: () => handleCategoryClick('Activities') },
+  ];
+
+  const secondaryLinks = [
+    { label: 'ListYourShow', to: '/list-your-show' },
+    { label: 'Corporates', to: '/corporates' },
+    { label: 'Offers', to: '/offers' },
+    { label: 'Gift Cards', to: '/gift-cards' },
+  ];
 
   return (
     <nav className="sticky top-0 z-50 bg-slate-800 text-white shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center gap-6">
           {/* Logo */}
-          <Link to="/" className="flex-shrink-0 flex items-center gap-2">
+          <Link to="/" onClick={() => setActiveCategory('All')} className="flex-shrink-0 flex items-center gap-2">
             <div className="w-8 h-8 bg-brand-500 rounded flex items-center justify-center text-white font-bold text-lg italic">
               BM
             </div>
@@ -91,18 +111,23 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-10 items-center">
             <div className="flex gap-6">
-              <Link to="/" className="hover:text-white">Movies</Link>
-              <Link to="/" className="hover:text-white">Stream</Link>
-              <Link to="/" className="hover:text-white">Events</Link>
-              <Link to="/" className="hover:text-white">Plays</Link>
-              <Link to="/" className="hover:text-white">Sports</Link>
-              <Link to="/" className="hover:text-white">Activities</Link>
+              {navLinks.map((link) => (
+                <button 
+                  key={link.label} 
+                  onClick={link.action} 
+                  className="hover:text-white transition-colors"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <Link to="/" className="hover:text-white transition-colors">Stream</Link>
             </div>
             <div className="flex gap-6">
-              <span className="hover:text-white cursor-pointer">ListYourShow</span>
-              <span className="hover:text-white cursor-pointer">Corporates</span>
-              <span className="hover:text-white cursor-pointer">Offers</span>
-              <span className="hover:text-white cursor-pointer">Gift Cards</span>
+              {secondaryLinks.map(link => (
+                <Link key={link.label} to={link.to} className="hover:text-white cursor-pointer transition-colors">
+                  {link.label}
+                </Link>
+              ))}
             </div>
           </div>
         </div>

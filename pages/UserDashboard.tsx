@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { mockApi } from '../services/mockBackend';
-import { Show, Category } from '../types';
+import { Show } from '../types';
 import { Button } from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
@@ -9,8 +9,9 @@ import { Star } from 'lucide-react';
 export const UserDashboard: React.FC = () => {
   const [shows, setShows] = useState<Show[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<Category | 'All'>('All');
-  const { selectedCity, searchQuery } = useStore();
+  
+  // Use global store for state
+  const { selectedCity, searchQuery, activeCategory, setActiveCategory } = useStore();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,7 +23,6 @@ export const UserDashboard: React.FC = () => {
         let filtered = data.filter(s => new Date(s.startTime) > new Date());
         
         // Filter by City (unless city is default Mumbai, allowing wider search for demo)
-        // In real app, strict filtering. Here, strict filtering if city matches.
         if (selectedCity && selectedCity !== 'All') {
           // Allow some flexibility for demo data which might not have all cities
           filtered = filtered.filter(s => s.city === selectedCity || s.city === 'Mumbai'); 

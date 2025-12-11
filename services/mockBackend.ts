@@ -1,6 +1,6 @@
 import { Show, Booking, CreateShowDto, BookingStatus, ShowType } from '../types';
 
-const SHOWS_KEY = 'modex_shows_v2'; // Changed key to force refresh data structure
+const SHOWS_KEY = 'modex_shows_v2'; 
 const BOOKINGS_KEY = 'modex_bookings_v2';
 const LATENCY_MS = 600;
 
@@ -15,7 +15,7 @@ const initializeData = () => {
         category: 'Movies',
         startTime: new Date(Date.now() + 86400000).toISOString(),
         totalSeats: 120,
-        price: 15,
+        price: 250,
         city: 'Mumbai',
         venue: 'PVR Icon: Phoenix Palladium',
         description: 'A high-octane action thriller which outlines the emotional journey of a man who is set to rectify the wrongs in the society.',
@@ -34,7 +34,7 @@ const initializeData = () => {
         category: 'Movies',
         startTime: new Date(Date.now() + 172800000).toISOString(),
         totalSeats: 80,
-        price: 20,
+        price: 350,
         city: 'Mumbai',
         venue: 'IMAX: Wadala',
         description: 'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.',
@@ -49,11 +49,11 @@ const initializeData = () => {
       {
         id: '3',
         name: 'Sunburn Arena ft. DJ Snake',
-        type: ShowType.BUS, // Using Bus layout for generic crowded events
+        type: ShowType.BUS, 
         category: 'Events',
         startTime: new Date(Date.now() + 360000000).toISOString(),
         totalSeats: 500,
-        price: 80,
+        price: 1500,
         city: 'Bengaluru',
         venue: 'Manpho Convention Centre',
         description: 'Get ready for the biggest musical event of the year featuring DJ Snake live in concert.',
@@ -72,7 +72,7 @@ const initializeData = () => {
         category: 'Activities',
         startTime: new Date(Date.now() + 172800000).toISOString(),
         totalSeats: 30,
-        price: 45,
+        price: 1200,
         city: 'Bengaluru',
         venue: 'Majestic Bus Stand',
         description: 'Comfortable sleeper bus service for your travel needs.',
@@ -90,7 +90,7 @@ const initializeData = () => {
         category: 'Activities',
         startTime: new Date(Date.now() + 3600000).toISOString(),
         totalSeats: 1,
-        price: 100,
+        price: 500,
         city: 'New York',
         venue: 'Sanctum Sanctorum',
         description: 'Expert consultation for mystical arts and health.',
@@ -127,6 +127,14 @@ export const mockApi = {
     return shows.find(s => s.id === id) || null;
   },
 
+  deleteShow: async (id: string): Promise<void> => {
+    await delay(LATENCY_MS);
+    const data = localStorage.getItem(SHOWS_KEY);
+    let shows: Show[] = data ? JSON.parse(data) : [];
+    shows = shows.filter(s => s.id !== id);
+    localStorage.setItem(SHOWS_KEY, JSON.stringify(shows));
+  },
+
   createShow: async (showDto: CreateShowDto): Promise<Show> => {
     await delay(LATENCY_MS);
     const data = localStorage.getItem(SHOWS_KEY);
@@ -146,11 +154,26 @@ export const mockApi = {
     return newShow;
   },
 
+  // Retrieve only confirmed bookings for a specific show (for seat map)
   getBookingsForShow: async (showId: string): Promise<Booking[]> => {
     await delay(LATENCY_MS);
     const data = localStorage.getItem(BOOKINGS_KEY);
     const bookings: Booking[] = data ? JSON.parse(data) : [];
     return bookings.filter(b => b.showId === showId && b.status === BookingStatus.CONFIRMED);
+  },
+
+  // Retrieve ALL bookings for Admin Dashboard
+  getAllBookings: async (): Promise<Booking[]> => {
+    await delay(LATENCY_MS);
+    const data = localStorage.getItem(BOOKINGS_KEY);
+    return data ? JSON.parse(data) : [];
+  },
+
+  getBookingById: async (bookingId: string): Promise<Booking | null> => {
+    await delay(LATENCY_MS);
+    const data = localStorage.getItem(BOOKINGS_KEY);
+    const bookings: Booking[] = data ? JSON.parse(data) : [];
+    return bookings.find(b => b.id === bookingId) || null;
   },
 
   createBooking: async (showId: string, seatIndices: number[]): Promise<Booking> => {
@@ -172,6 +195,9 @@ export const mockApi = {
       throw new Error("One or more selected seats have already been booked by another user.");
     }
 
+    // Initially Create as CONFIRMED for reservation demo simplicity, 
+    // but in a real app might be PENDING. 
+    // The payment page will just update the user details.
     const newBooking: Booking = {
       id: Math.random().toString(36).substr(2, 9),
       showId,
@@ -184,5 +210,19 @@ export const mockApi = {
     localStorage.setItem(BOOKINGS_KEY, JSON.stringify(allBookings));
     
     return newBooking;
+  },
+
+  updateBooking: async (bookingId: string, updates: Partial<Booking>): Promise<Booking> => {
+    await delay(LATENCY_MS);
+    const data = localStorage.getItem(BOOKINGS_KEY);
+    let allBookings: Booking[] = data ? JSON.parse(data) : [];
+    
+    const index = allBookings.findIndex(b => b.id === bookingId);
+    if (index === -1) throw new Error("Booking not found");
+
+    allBookings[index] = { ...allBookings[index], ...updates };
+    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(allBookings));
+    
+    return allBookings[index];
   }
 };

@@ -40,6 +40,11 @@ export interface Booking {
   seatIndices: number[];
   status: BookingStatus;
   timestamp: number;
+  userDetails?: {
+    email: string;
+    phone: string;
+  };
+  totalAmount?: number;
 }
 
 export interface User {

@@ -26,6 +26,23 @@ export const EventDetailsPage: React.FC = () => {
     loadShow();
   }, [id]);
 
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: show?.name || 'Check this out!',
+          text: `Book tickets for ${show?.name} on BookMyShow Clone!`,
+          url: window.location.href,
+        });
+      } catch (error) {
+        console.log('Error sharing', error);
+      }
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Link copied to clipboard!');
+    }
+  };
+
   if (loading) return <div className="flex h-screen items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div></div>;
   if (!show) return <div className="text-center py-20">Event not found</div>;
 
@@ -95,10 +112,13 @@ export const EventDetailsPage: React.FC = () => {
             </Button>
           </div>
 
-          {/* Share Button (Visual only) */}
-          <div className="absolute top-8 right-8 text-white/80 hover:text-white cursor-pointer bg-white/10 p-2 rounded-full backdrop-blur-sm">
+          {/* Share Button */}
+          <button 
+            onClick={handleShare}
+            className="absolute top-8 right-8 text-white/80 hover:text-white cursor-pointer bg-white/10 p-2 rounded-full backdrop-blur-sm transition-all hover:bg-white/20"
+          >
              <Share2 className="w-5 h-5" />
-          </div>
+          </button>
         </div>
       </div>
 
