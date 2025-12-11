@@ -1,0 +1,5 @@
+{
+  "name": "Modex Ticket Booking",
+  "description": "A comprehensive ticket booking system frontend featuring admin management, user browsing, and real-time seat reservation simulation.",
+  "requestFramePermissions": []
+}
